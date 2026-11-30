@@ -207,11 +207,15 @@ function nouveauCalcul(chip) {
   chip.dataset.v = n;
   chip.innerHTML = calculPour(n) + ' €';                // contenu généré ici, jamais saisi
 }
+// La case choisie garde son calcul ; c'est celle qu'on quitte qui en tire un nouveau.
+let caseChoisie = null;
 document.querySelectorAll('.chip').forEach(c => {
   nouveauCalcul(c);
   c.addEventListener('click', () => {
-    nouveauCalcul(c);
+    if (caseChoisie && caseChoisie !== c) nouveauCalcul(caseChoisie);
+    caseChoisie = c;
     $('montant').value = c.dataset.v; majMontant(c.dataset.v);
+    document.querySelectorAll('.chip').forEach(x => x.classList.toggle('sel', x === c));
   });
 });
 $('montant').addEventListener('input', e => majMontant(e.target.value));
