@@ -159,9 +159,61 @@ function majMontant(v) {
   } else if (n > 500) fun.textContent = 'Wow. Au-delà de 500 €, appelle-moi directement, on en parle autour d\'un café ☕';
   else fun.textContent = 'Choisis un montant, je te dis ce qu\'il devient 👀';
 }
-document.querySelectorAll('.chip').forEach(c => c.addEventListener('click', () => {
-  $('montant').value = c.dataset.v; majMontant(c.dataset.v);
-}));
+/* ---------- Montants mystère : un nouveau calcul à chaque clic ---------- */
+const alea = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+const pick = l => l[Math.floor(Math.random() * l.length)];
+const fact = k => { let r = 1; for (let i = 2; i <= k; i++) r *= i; return r; };
+const binom = (a, b) => { let r = 1; for (let i = 1; i <= b; i++) r = r * (a - b + i) / i; return Math.round(r); };
+const fib = k => { let a = 0, b = 1; for (let i = 0; i < k; i++) [a, b] = [b, a + b]; return a; };
+const sup = s => `<sup>${s}</sup>`, sub = s => `<sub>${s}</sub>`;
+function tirerMontant() {
+  const r = Math.random();
+  if (r < .25) return alea(1, 9);                       // petite somme
+  if (r < .55) return alea(10, 50);                     // normal
+  if (r < .85) return alea(51, 500);                    // beaucoup
+  return pick([alea(1e3, 1e5), alea(1e6, 1e9), fact(alea(10, 17)), 2 ** alea(30, 48)]); // astronomique
+}
+// Chaque calcul rend [expression, valeur exacte de l'expression] ; la valeur est complétée par « ± c ».
+const CALCULS = [
+  n => [`∫${sub(0)}${sup(1)} ${2 * n}x dx`, n],
+  n => [`∫${sub(0)}${sup(1)} ${3 * n}x² dx`, n],
+  n => [`∫${sub(0)}${sup('π/2')} ${n} cos x dx`, n],
+  n => [`∫${sub(0)}${sup('∞')} ${n}e${sup('−x')} dx`, n],
+  n => [`∫${sub(1)}${sup('e')} ${n}/x dx`, n],
+  n => [`lim${sub('x→0')} sin(${n}x)/x`, n],
+  n => [`${n}(sin²θ + cos²θ)`, n],
+  n => { const d = alea(2, 9); return [`(${n}x${sup(d)}/${d})′ en x = 1`, n]; },
+  n => n * n <= Number.MAX_SAFE_INTEGER ? [`√${n * n}`, n] : null,
+  n => { const k = alea(3, Math.min(48, Math.max(3, Math.floor(Math.log2(n))))); return [`log${sub(2)}(${2 ** k})`, k]; },
+  n => { const k = alea(3, 17); return [`${k}!`, fact(k)]; },
+  () => [`e${sup('iπ')}`, -1],
+  () => { const m = alea(3, 40); return [`Σ${sub('k=1')}${sup(m)} k`, m * (m + 1) / 2]; },
+  () => { const a = alea(5, 30), b = alea(2, 6); return [`C(${a}, ${b})`, binom(a, b)]; },
+  () => { const k = alea(5, 40); return [`F${sub(k)} (Fibonacci)`, fib(k)]; },
+];
+function calculPour(n) {
+  for (let essai = 0; essai < 30; essai++) {
+    const res = pick(CALCULS)(n);
+    if (!res) continue;
+    const [expr, base] = res;
+    if (base > n) continue;                             // on ne retranche pas plus que le montant
+    const c = n - base;
+    return c === 0 ? expr : `${expr} ${c > 0 ? '+' : '−'} ${Math.abs(c)}`;
+  }
+  return `∫${sub(0)}${sup(1)} ${2 * n}x dx`;
+}
+function nouveauCalcul(chip) {
+  const n = tirerMontant();
+  chip.dataset.v = n;
+  chip.innerHTML = calculPour(n) + ' €';                // contenu généré ici, jamais saisi
+}
+document.querySelectorAll('.chip').forEach(c => {
+  nouveauCalcul(c);
+  c.addEventListener('click', () => {
+    nouveauCalcul(c);
+    $('montant').value = c.dataset.v; majMontant(c.dataset.v);
+  });
+});
 $('montant').addEventListener('input', e => majMontant(e.target.value));
 $('s2').addEventListener('submit', e => {
   e.preventDefault();
