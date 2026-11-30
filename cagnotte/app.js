@@ -14,8 +14,6 @@ const CONFIG = {
   objectif: 459,
   paliers: [           // cumulés, dans l'ordre de priorité
     { ico: '🛏️', nom: 'Le matelas', montant: 459, prio: true },
-    { ico: '☁️', nom: 'La couette', montant: 559 },
-    { ico: '🪶', nom: 'Bonus : un oreiller tout neuf', montant: 589 },
   ],
   matelas: 459,        // sert au « tu as financé X % de mon matelas »
 };
@@ -50,23 +48,23 @@ function estMaman(prenom) {
 
 /* ---------- Phrases fun ---------- */
 const PHRASES = [
-  [0, ['Merci ! Avec ça je m\'offre… une taie d\'oreiller. C\'est un début 😴',
+  [0, ['Merci ! Avec ça je m\'offre… un ressort. C\'est un début 😴',
        'Chaque centime compte : tu viens de financer {p} % de mon matelas !']],
   [5, ['Merci, tu as contribué à {p} % de mon matelas ! 🛏️',
        'En vrai, cet argent je vais plutôt le cacher sous le lit. Il y sera bien.',
        '{p} % de matelas, c\'est au moins un ressort. Un ressort important.']],
-  [15, ['Super, avec ce montant je vais pouvoir m\'acheter un coussin en plus ! 🪶',
+  [15, ['Super, avec ça le matelas se rapproche à grands pas ! 🛏️',
         'Tu viens de financer {p} % de mon matelas. Mon dos t\'envoie un bisou.',
         'Avec ça, je vais pouvoir dormir sur au moins une oreille.']],
   [30, ['Avec ce montant, je vais dormir sur mes deux oreilles 😌',
         'En vrai, cet argent je vais plutôt le cacher sous le lit… dès que j\'aurai un lit.',
         '{p} % du matelas d\'un coup ! Tu es officiellement marraine/parrain de mes nuits.']],
-  [60, ['Ça, c\'est quasiment une couette entière : tu viens de sauver mes hivers ❄️☁️',
-        'Super, avec ce montant je vais pouvoir m\'acheter une couette en plus !',
+  [60, ['Ça, c\'est un sacré morceau de matelas : mon dos te dit merci 🛏️',
+        'Avec ce montant, je sens déjà le moelleux d\'ici !',
         '{p} % de mon matelas. Je vais faire des rêves en 4K.']],
   [100, ['Tu viens de financer {p} % du matelas. Je grave ton prénom sous le sommier 🫡',
          'Avec ça, je dors comme un bébé… un bébé très bien financé.',
-         'Couette ET coussin ET dignité retrouvée. Merci, vraiment 🥹']],
+         'Matelas ET dignité retrouvée. Merci, vraiment 🥹']],
 ];
 function phrase(montant) {
   const p = Math.max(1, Math.round(montant / CONFIG.matelas * 100));
