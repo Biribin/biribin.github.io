@@ -11,13 +11,13 @@ const CONFIG = {
   weroNumero: '06 50 55 91 84',      // numéro ou e-mail associé à Wero
   n8n: 'https://n8n.aef-solutions.fr/webhook', // workflow « Cagnotte dodo » : compteur + mail Gmail
   notifEmail: 'lineobiribin@gmail.com', // secours si n8n ne répond pas // reçoit « Julie a mis 20 € via Lydia »
-  objectif: 550,
+  objectif: 459,
   paliers: [           // cumulés, dans l'ordre de priorité
-    { ico: '🛏️', nom: 'Le matelas', montant: 450, prio: true },
-    { ico: '☁️', nom: 'La couette', montant: 550 },
-    { ico: '🪶', nom: 'Bonus : un oreiller tout neuf', montant: 580 },
+    { ico: '🛏️', nom: 'Le matelas', montant: 459, prio: true },
+    { ico: '☁️', nom: 'La couette', montant: 559 },
+    { ico: '🪶', nom: 'Bonus : un oreiller tout neuf', montant: 589 },
   ],
-  matelas: 450,        // sert au « tu as financé X % de mon matelas »
+  matelas: 459,        // sert au « tu as financé X % de mon matelas »
 };
 
 /* ---------- Blocage maman ---------- */
@@ -109,21 +109,22 @@ async function totalN8n() {
     return typeof d.total === 'number' ? d : null;
   } catch { return null; } finally { clearTimeout(to); }
 }
-async function chargerTotal() {
-  const n = await totalN8n();
-  if (n) {
-    totalConnu = n.total;
-    if (n.maj) $('maj').textContent = 'Mis à jour le ' + new Date(n.maj).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' });
-    return afficherJauge(totalConnu);
-  }
+// total.json = dons reçus hors formulaire (saisis à la main) ; n8n = dons déclarés via le formulaire.
+let totalManuel = 0;
+async function totalFichier() {
+  const ctl = new AbortController(); const to = setTimeout(() => ctl.abort(), 6000);
   try {
-    const ctl = new AbortController(); const to = setTimeout(() => ctl.abort(), 6000);
     const r = await fetch('total.json?t=' + Date.now(), { signal: ctl.signal, cache: 'no-store' });
-    clearTimeout(to);
-    const d = await r.json();
-    totalConnu = Number(d.total) || 0;
-    if (d.maj) $('maj').textContent = 'Mis à jour le ' + new Date(d.maj).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' });
-  } catch { totalConnu = 0; }
+    if (!r.ok) return null;
+    return await r.json();
+  } catch { return null; } finally { clearTimeout(to); }
+}
+async function chargerTotal() {
+  const [n, f] = await Promise.all([totalN8n(), totalFichier()]);
+  totalManuel = Number(f?.total) || 0;
+  totalConnu = totalManuel + (n ? n.total : 0);
+  const majs = [n?.maj, f?.maj].filter(Boolean).map(d => new Date(d)).filter(d => !isNaN(d));
+  if (majs.length) $('maj').textContent = 'Mis à jour le ' + new Date(Math.max(...majs)).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' });
   afficherJauge(totalConnu);
 }
 
@@ -280,7 +281,7 @@ document.querySelectorAll('.pay__btn').forEach(b => b.addEventListener('click', 
 function merci() {
   $('thx-title').textContent = `Merci ${etat.prenom} !`;
   $('thx-fun').textContent = phrase(etat.montant);
-  afficherJauge(totalServeur ?? (totalConnu + etat.montant));
+  afficherJauge(totalServeur !== null ? totalManuel + totalServeur : totalConnu + etat.montant);
   aller('s4');
   confettis();
 }
