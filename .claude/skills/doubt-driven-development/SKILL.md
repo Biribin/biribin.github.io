@@ -4,7 +4,7 @@ description: Subjects every non-trivial decision to a fresh-context adversarial 
 ---
 
 > **Provenance** : `addyosmani/agent-skills@aeac41d`, `skills/doubt-driven-development/SKILL.md`, licence MIT © 2025 Addy Osmani (voir `THIRD_PARTY_NOTICES.md` du socle).
-> **Adapté pour le socle AEF le 19/10/2026** : le second avis par un autre fournisseur d'IA (Gemini, Codex) est remplacé par un second avis d'un autre modèle Claude, seul fournisseur autorisé ; renvois vers des fichiers non importés retirés.
+> **Adapté pour le socle AEF le 19/10/2026** : le second avis par un autre fournisseur d'IA (Gemini, Codex) est remplacé par un second avis d'un autre modèle Claude, seul fournisseur autorisé ; renvois vers des fichiers non importés retirés. Audit des consignes du 04/12/2026 : `/review` remplacé par `/code-review`, persona `code-reviewer` absente retirée, consignes en majuscules apaisées.
 
 # Doubt-Driven Development
 
@@ -12,7 +12,7 @@ description: Subjects every non-trivial decision to a fresh-context adversarial 
 
 A confident answer is not a correct one. Long sessions accumulate context that quietly turns assumptions into "facts" without anyone noticing. Doubt-driven development is the discipline of materializing a fresh-context reviewer — biased to **disprove**, not approve — before any non-trivial output stands.
 
-This is not `/review`. `/review` is a verdict on a finished artifact. This is an in-flight posture: non-trivial decisions get cross-examined while course-correction is still cheap.
+This is not `/code-review`. `/code-review` is a verdict on a finished artifact. This is an in-flight posture: non-trivial decisions get cross-examined while course-correction is still cheap.
 
 ## When to Use
 
@@ -51,7 +51,7 @@ This skill is designed for the **main-session orchestrator**, where Step 3 (DOUB
 
 ## The Process
 
-Copy this checklist when applying the skill:
+The steps, for reference:
 
 ```
 Doubt cycle:
@@ -99,7 +99,7 @@ Assume the author is overconfident. Look for:
 - Existing conventions this might break
 - Failure modes under unexpected input
 
-Do NOT validate. Do NOT summarize. Find issues, or state
+Report problems only: no validation, no summary. Find issues, or state
 explicitly that you cannot find any after thorough examination.
 
 ARTIFACT: <paste artifact>
@@ -110,7 +110,7 @@ CONTRACT: <paste contract>
 
 In Claude Code, any subagent starts with an isolated context. Use a general-purpose subagent, or a socle agent when the domain matches (`silent-failure-hunter` for error handling, `database-reviewer` for schema and queries).
 
-**The adversarial prompt above takes precedence over the persona's default response shape.** Personas like `code-reviewer` are written to produce balanced verdicts with both strengths and weaknesses; doubt-driven needs issues-only output. Paste the adversarial prompt verbatim into the invocation so it overrides the persona's default. If a persona's response shape can't be overridden cleanly, fall back to a generic subagent with the adversarial prompt.
+**The adversarial prompt above takes precedence over the persona's default response shape.** Reviewer personas are often written to produce balanced verdicts with both strengths and weaknesses; doubt-driven needs issues-only output. Paste the adversarial prompt verbatim into the invocation so it overrides the persona's default. If a persona's response shape can't be overridden cleanly, fall back to a generic subagent with the adversarial prompt.
 
 #### Second opinion from another Claude model (AEF rule)
 
@@ -154,7 +154,7 @@ If 3 cycles is "obviously insufficient" because the artifact is large: the artif
 | "I'm confident, skip the doubt step" | Confidence correlates poorly with correctness on novel problems. Moments of certainty are exactly when blind spots hide. |
 | "Spawning a reviewer is expensive" | Debugging a wrong commit in production is more expensive. The check is bounded; the bug isn't. |
 | "The reviewer will just nitpick" | Only if unscoped. Constrain the prompt to "issues that would make this fail under the contract." |
-| "I'll do doubt at the end with `/review`" | `/review` is a final gate. Doubt-driven catches wrong directions early when course-correction is cheap. By PR time it's too late. |
+| "I'll do doubt at the end with `/code-review`" | `/code-review` is a final gate. Doubt-driven catches wrong directions early when course-correction is cheap. By PR time it's too late. |
 | "If I doubt every step I'll never ship" | The skill applies to non-trivial decisions, not every keystroke. Re-read "When NOT to Use." |
 | "Two opinions are always better than one" | Not when the second has less context and produces noise. Reconcile, don't defer. |
 | "The reviewer disagreed so I was wrong" | The reviewer lacks your context — disagreement is information, not verdict. Re-read the artifact, classify, then decide. |
@@ -169,7 +169,7 @@ If 3 cycles is "obviously insufficient" because the artifact is large: the artif
 - Skipping doubt under time pressure on a high-stakes decision
 - Re-spawning fresh-context on an unchanged artifact (you'll get the same findings; you're stalling)
 - **Doubt theater (checkable signal)**: across 2 or more cycles where the reviewer surfaced substantive findings, zero findings were classified as actionable. You are validating, not doubting. Stop and escalate.
-- Doubting only after committing — that's `/review`, not doubt-driven development
+- Doubting only after committing — that's `/code-review`, not doubt-driven development
 - **Silently skipping the second-model offer in an interactive doubt cycle.** Skipping is fine; silent skipping is not.
 - Sending the artifact to another AI provider's CLI or API (forbidden at AEF)
 - Stripping the contract from the reviewer's input
@@ -177,7 +177,7 @@ If 3 cycles is "obviously insufficient" because the artifact is large: the artif
 
 ## Interaction with Other Skills
 
-- **`/code-review`**: complementary. `/review` is post-hoc PR verdict; doubt-driven is in-flight per-decision. Use both.
+- **`/code-review`**: complementary. `/code-review` is a post-hoc verdict; doubt-driven is in-flight per-decision. Use both.
 - **`source-driven-development`**: SDD verifies *facts about frameworks* against official docs. Doubt-driven verifies *your reasoning about the artifact*. SDD checks the API exists; doubt-driven checks you used it correctly under the contract.
 - **`tdd`**: TDD's RED step is doubt made concrete — a failing test is a disproof attempt. When TDD applies, that failing test *is* the doubt step for behavioral claims.
 - **`diagnosing-bugs`**: when the reviewer surfaces a real failure mode, drop into the debugging skill to localize and fix.

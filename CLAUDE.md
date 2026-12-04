@@ -28,6 +28,15 @@ cite son identifiant (`09-exigences.csv`). Ce que tout assistant applique ici, �
   (PERF-33). Dans la durée (fiche 6 §12) : on n'écrit que ce qui a changé (PERF-34) ; toute table qui grandit a sa
   purge dès sa création (PERF-35) ; le menu et ses compteurs viennent d'un cache court par établissement (PERF-36) ;
   un geste, un rechargement (PERF-37). Une configuration ne prouve rien : la preuve est ce que le serveur répond.
+- **Site ou page publique** (fiche 5 §7) : créer, reprendre ou finaliser un site ou une application web suit
+  `/finaliser-mvp` (documents d'abord, diagnostic, plan, implémentation, contrôle qualité, rapport). Toute demande
+  qui crée ou change un site, une page publique, un formulaire, ou un script ou un service tiers chargé par le
+  navigateur passe aussi par `/conformite-legale-site` :
+  chantier complet la première fois, puis contrôle de ce que la modification touche, d'après
+  `docs/conformite-legale.md` (PRD-14). Aucun traceur non nécessaire ne se charge avant le consentement.
+- **Carnet du dépôt** (fiche 11, P11) : au début de chaque tâche, lis `.claude/napkin.md` s'il existe ; ce qui
+  resservira (piège récurrent, consigne de l'utilisateur) s'y ajoute dans la même pull request, sans donnée
+  personnelle (skill `napkin`). Quel skill prendre, et quand s'en passer : fiche 11 §3, « Quand prendre quel skill ».
 - **Production** : aucune mise en production sans `/aef-avant-production`. L'assistant ne pousse pas sur la branche
   principale, n'écrit pas en base de production, ne publie ni n'active un workflow, ne crée ni ne change un secret
   sans validation humaine (IA-04).
@@ -37,7 +46,10 @@ cite son identifiant (`09-exigences.csv`). Ce que tout assistant applique ici, �
   (`docs/automatisations.md` du dépôt du CRM), avec son export.
 
 Commandes : `/aef-socle` (questions sur une règle), `/aef-verifier-socle` (contrôle du projet), `/aef-controles`
-(contrôles automatiques, alertes et workflows n8n), `/aef-avant-production`, `/aef-veille-outils`. Version du socle
+(contrôles automatiques, alertes et workflows n8n), `/aef-avant-production`, `/aef-veille-outils`,
+`/aef-tests-securite` (les 20 attaques en tests : nouveau projet, avant production, surface nouvelle),
+`/finaliser-mvp` (créer ou finaliser un site ou une application), `/conformite-legale-site` (obligations légales
+d'un site). Version du socle
 installée : `.claude/aef-socle/VERSION`.
 
 <!-- socle AEF : fin -->

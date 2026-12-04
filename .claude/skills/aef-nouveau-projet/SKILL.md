@@ -28,7 +28,7 @@ Mettre en place, en s'inspirant du CRM (logiciel de référence, cité dans chaq
 - les garde-fous des assistants IA (`AGENTS.md`, `.claude/settings.json`, refus de lecture des secrets et des données
   personnelles, push sur `main` soumis à confirmation) — `08-ia-et-assistants.md` ;
 - la chaîne de sécurité en intégration continue (secrets, analyse du code, dépendances, image, inventaire) —
-  `02-securite.md` ;
+  `02-securite.md` ; et, dès le premier code serveur, la batterie des 20 attaques (`/aef-tests-securite`, SEC-27) ;
 - le cloisonnement par établissement et son test, si le projet sert plusieurs établissements ;
 - le modèle de rôles (Administrateur = AEF seulement ; Opérateur = le client ; Assistant ; état Suspendu) ;
 - le chiffrement des colonnes sensibles et des fichiers au repos, le journal d'audit sans donnée personnelle —

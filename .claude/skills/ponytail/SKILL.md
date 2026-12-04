@@ -9,7 +9,8 @@ argument-hint: "[lite|full|ultra|off|dette]"
 > **Adapté pour le socle AEF le 03/11/2026** : les exigences du socle ne sont jamais du superflu (section
 > « Never cut » et « Projets AEF ») ; le relevé des raccourcis (`/ponytail dette`) reprend `ponytail-debt` ;
 > `ponytail-review`, `ponytail-audit` et `ponytail-gain` ne sont pas repris (doublons de `/code-review`,
-> `/aef-verifier-socle`, et contenu promotionnel).
+> `/aef-verifier-socle`, et contenu promotionnel). Audit des consignes du 04/12/2026 : format `shortcut:` donné
+> une seule fois, chemin du registre des décisions, commande de datation corrigée.
 
 # Ponytail
 
@@ -40,7 +41,7 @@ Take the first option that fully works:
 - Code you move or merge keeps its error handling and validation.
 - Between options of equal size, take the one that is correct on edge cases.
 - Lazy code without its check is unfinished: new non-trivial logic (a branch, a loop, a parser, money or security) leaves one small test. Trivial changes need none.
-- A shortcut with a known limit gets a code comment in this form: `shortcut: <the limit>, <when to upgrade>`.
+- A shortcut with a known limit gets a code comment, in the form given under « Projets AEF ».
 
 Never cut: validation at trust boundaries, error handling that prevents data loss, security, accessibility, anything the user asked for — and nothing the socle AEF requires (voir « Projets AEF » ci-dessous).
 
@@ -64,7 +65,7 @@ superflu qu'on ajoutera plus tard », même pour un premier jet, même pour un o
 - le workflow d'erreur et le battement d'un automatisme (`CTL`).
 
 Si l'une de ces règles paraît trop lourde pour le besoin, ce n'est pas un raccourci à prendre : c'est une
-question pour `/aef-socle` (Vauban), et la réponse s'écrit au registre des décisions du projet.
+question pour `/aef-socle` (Vauban), et la réponse s'écrit au registre des décisions du projet (`docs/registre-decisions-securite.md`).
 
 **Le raccourci se marque, sinon il n'existe pas.** Tout écart assumé reçoit son commentaire
 `shortcut: <la limite>, <quand le reprendre>` à l'endroit exact du code concerné, en français.
@@ -76,7 +77,7 @@ Un raccourci qui n'est jamais relu devient une décision permanente que personne
 1. Chercher dans le dépôt les commentaires `shortcut:` (et les anciens `ponytail:`), fichiers de dépendances
    et dossiers construits exclus.
 2. Pour chacun : le fichier et la ligne, la limite annoncée, le moment prévu pour le reprendre, et depuis
-   quand il est là (`git log -1 --format=%as -L`).
+   quand il est là (`git blame -L <ligne>,<ligne> --date=short -- <fichier>`).
 3. Classer en trois groupes, du plus urgent au moins urgent :
    - **Limite déjà franchie** : la charge, le volume ou l'échéance annoncés sont dépassés aujourd'hui ;
    - **À reprendre avant la prochaine mise en production** : tout raccourci qui touche une exigence du socle

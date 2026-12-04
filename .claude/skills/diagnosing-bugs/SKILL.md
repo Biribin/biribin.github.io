@@ -4,7 +4,7 @@ description: Diagnosis loop for hard bugs and performance regressions. Use when 
 ---
 
 > **Provenance** : `mattpocock/skills@49dd158`, `skills/engineering/diagnosing-bugs/`, licence MIT © 2026 Matt Pocock (voir `THIRD_PARTY_NOTICES.md` du socle).
-> **Adapté pour le socle AEF le 19/10/2026** : règle AEF ajoutée à « Redact » : jamais de reproduction sur la production ni avec des données personnelles réelles.
+> **Adapté pour le socle AEF le 19/10/2026** : règle AEF ajoutée à « Redact » : jamais de reproduction sur la production ni avec des données personnelles réelles. Audit des consignes du 04/12/2026 : exhortation « Be aggressive… Refuse to give up » retirée.
 
 # Diagnosing Bugs
 
@@ -24,7 +24,7 @@ If the redacted output is not enough to diagnose the bug, say so and ask the use
 
 **This is the skill.** Everything else is mechanical. If you have a **tight** pass/fail signal for the bug (one that goes red on _this_ bug), you will find the cause; bisection, hypothesis-testing, and instrumentation all just consume it. If you don't have one, no amount of staring at code will save you.
 
-Spend disproportionate effort here. **Be aggressive. Be creative. Refuse to give up.**
+Spend disproportionate effort here.
 
 ### Ways to construct one, in roughly this order
 

@@ -34,6 +34,7 @@ fonctionnement) disent comment le logiciel prévient, comment on manipule les do
 | CT | Vérifier les contrôles automatiques, les courriels d'alerte et les workflows n8n → `/aef-controles` |
 | AV | Préparer une mise en production → `/aef-avant-production` |
 | VO | Lire les nouveautés de Claude Code et VS Code et mettre nos pratiques à jour → `/aef-veille-outils` |
+| TS | Poser ou compléter les tests des 20 attaques (SEC-27) → `/aef-tests-securite` |
 | Q | Répondre à une question sur une règle (avec sa fiche et son identifiant) |
 
 ## Principes
