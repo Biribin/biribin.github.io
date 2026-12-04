@@ -4,7 +4,7 @@ description: Grounds every implementation decision in official documentation. Us
 ---
 
 > **Provenance** : `addyosmani/agent-skills@aeac41d`, `skills/source-driven-development/SKILL.md`, licence MIT © 2025 Addy Osmani (voir `THIRD_PARTY_NOTICES.md` du socle).
-> **Adapté pour le socle AEF le 19/10/2026** : renvoi vers un skill non importé remplacé ; hooks de cache `sdd-cache` non repris (appels réseau automatiques).
+> **Adapté pour le socle AEF le 19/10/2026** : renvoi vers un skill non importé remplacé ; hooks de cache `sdd-cache` non repris (appels réseau automatiques). Audit des consignes du 04/12/2026 : la version se lit dans le fichier de verrouillage avant de la demander.
 
 # Source-Driven Development
 
@@ -61,7 +61,7 @@ STACK DETECTED:
 → Fetching official docs for the relevant patterns.
 ```
 
-If versions are missing or ambiguous, **ask the user**. Don't guess — the version determines which patterns are correct.
+When the manifest gives a range, read the resolved version in the lockfile or in `node_modules/<package>/package.json`; ask the user only if neither settles it. Don't guess — the version determines which patterns are correct.
 
 ### Step 2: Fetch Official Documentation
 

@@ -4,7 +4,7 @@ description: Test-driven development. Use when the user wants to build features 
 ---
 
 > **Provenance** : `mattpocock/skills@49dd158`, `skills/engineering/tdd/`, licence MIT © 2026 Matt Pocock (voir `THIRD_PARTY_NOTICES.md` du socle).
-> **Adapté pour le socle AEF le 19/10/2026** : renvois vers des skills non importés remplacés ; section « Projets AEF » ajoutée (Vitest, vraie base de test).
+> **Adapté pour le socle AEF le 19/10/2026** : renvois vers des skills non importés remplacés ; section « Projets AEF » ajoutée (Vitest, vraie base de test). Audit des consignes du 04/12/2026 : emplacement des tests pris dans `vitest.config.*`, `vi.mock` au lieu de `jest.mock`.
 
 # Test-Driven Development
 
@@ -42,6 +42,6 @@ When the shape of that interface is itself in question (how deep the module is, 
 
 ## Projets AEF
 
-- Vitest, tests co-localisés à côté du fichier testé (`compute.test.ts` à côté de `compute.ts`).
+- Vitest. Un test se range là où `vitest.config.*` va le chercher (`include`) : un test posé ailleurs ne tourne jamais.
 - Un test qui touche la base tourne sur une **vraie base PostgreSQL de test**, jamais sur la production et jamais avec des données réelles : données inventées ou pseudonymisées (IA-01).
-- Les exigences du socle qui se prouvent par un test (cloisonnement par établissement, rôles, chiffrement, anti double envoi) ont leur test au même endroit que le code, et ce test est la preuve citée par `/aef-verifier-socle`.
+- Les exigences du socle qui se prouvent par un test (cloisonnement par établissement, rôles, chiffrement, anti double envoi) ont leur test, et ce test est la preuve citée par `/aef-verifier-socle`.

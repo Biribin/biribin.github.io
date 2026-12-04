@@ -1,0 +1,201 @@
+/**
+ * Modèle du socle AEF : les 20 attaques « niveau test d'intrusion » (SEC-27).
+ * À copier en tests/securite-20-attaques.test.ts, puis à adapter (/aef-tests-securite).
+ *
+ * Trois sortes de tests :
+ *  - l'attaque vise du code du projet : on la REJOUE contre lui ;
+ *  - l'attaque vise une brique que le projet n'a pas : le test vérifie qu'elle reste ABSENTE, et casse le jour où
+ *    quelqu'un l'ajoute (il faut alors écrire ici le vrai test) ;
+ *  - l'attaque vise l'infrastructure : on vérifie les réglages qui la tiennent hors de portée.
+ *
+ * Les `it.todo('À ADAPTER …')` sont ce que le modèle ne peut pas écrire à la place du projet. La batterie n'est
+ * complète que quand il n'en reste aucun. Chaque test doit avoir été vu ROUGE une fois avant d'être cru.
+ * Aucune donnée personnelle réelle, aucun secret ; base et réseau remplacés par des doublures.
+ */
+
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
+import { join } from 'node:path';
+import { describe, expect, it } from 'vitest';
+
+const RACINE = join(__dirname, '..');
+const paquet = JSON.parse(readFileSync(join(RACINE, 'package.json'), 'utf8'));
+const dependances = Object.keys({ ...paquet.dependencies, ...paquet.devDependencies });
+
+/** Les fichiers de code du projet, pour les tests qui vérifient une absence. */
+function sources(dossier = join(RACINE, 'src')): { chemin: string; texte: string }[] {
+  if (!existsSync(dossier)) return [];
+  return readdirSync(dossier).flatMap((nom) => {
+    const chemin = join(dossier, nom);
+    if (statSync(chemin).isDirectory()) return nom === 'node_modules' ? [] : sources(chemin);
+    return /\.(ts|tsx|mjs|js)$/.test(nom) && !/\.test\./.test(nom) ? [{ chemin, texte: readFileSync(chemin, 'utf8') }] : [];
+  });
+}
+
+function surfaceAbsente(quoi: string, paquets: RegExp, code: RegExp) {
+  it(`aucune dépendance ${quoi} (en ajouter une impose d'écrire ici le vrai test)`, () => {
+    expect(dependances.filter((p) => paquets.test(p))).toEqual([]);
+  });
+  it(`aucun code ${quoi} dans src/`, () => {
+    expect(sources().filter((s) => code.test(s.texte)).map((s) => s.chemin)).toEqual([]);
+  });
+}
+
+/** Durée de lecture d'une entrée piégée, en millisecondes (bloc 7). */
+function duree(f: () => unknown): number {
+  const debut = performance.now();
+  f();
+  return performance.now() - debut;
+}
+
+describe('1. HTTP/2 Rapid Reset (infrastructure)', () => {
+  it('Node est postérieur au correctif (20.8.1, 18.18.2)', () => {
+    const minimum = Number(String(paquet.engines?.node ?? '').match(/(\d+)/)?.[1]);
+    expect(minimum).toBeGreaterThanOrEqual(22);
+  });
+  it('l’image de base est épinglée par empreinte', () => {
+    const dockerfile = join(RACINE, 'Dockerfile');
+    if (!existsSync(dockerfile)) return;
+    for (const from of readFileSync(dockerfile, 'utf8').match(/^FROM .+$/gm) ?? []) expect(from).toMatch(/@sha256:[0-9a-f]{64}/);
+  });
+  it('aucun serveur HTTP/2 maison', () => {
+    expect(sources().filter((s) => /node:http2|createSecureServer/.test(s.texte)).map((s) => s.chemin)).toEqual([]);
+  });
+  it.todo('À ADAPTER : le port n’est publié que sur la boucle locale ou derrière le proxy (docker-compose, scripts)');
+});
+
+describe('2. Entrée trop longue tronquée en silence', () => {
+  it.todo('À ADAPTER : chaque champ reçu a une longueur maximale, et au-delà il est REFUSÉ (pas tronqué)');
+  it.todo('À ADAPTER : mot de passe borné à 72 octets UTF-8 avant bcrypt, ou surface absente');
+  it.todo('À ADAPTER : un identifiant (UUID) suivi d’un suffixe est refusé');
+});
+
+describe('3. Contournement SAML', () => {
+  surfaceAbsente('SAML', /saml|xml-crypto|xmldsig/i, /SAMLResponse|samlify/i);
+});
+
+describe('4. nOAuth (identité tirée du courriel)', () => {
+  // Si le projet a une connexion OAuth : remplacer par un test qui lie le compte à `sub` + émetteur.
+  surfaceAbsente('OAuth / OpenID', /oauth|openid|oidc/i, /id_token|openid-client/i);
+});
+
+describe('5. Alias GraphQL (mille opérations en une requête)', () => {
+  surfaceAbsente('GraphQL', /graphql|apollo|urql/i, /graphql|gql`/i);
+  it.todo('À ADAPTER : chaque traitement par lot est plafonné, quoi que poste le client');
+});
+
+describe('6. Rejeu', () => {
+  it.todo('À ADAPTER : un code, un lien magique, une invitation ne servent qu’une fois');
+  it.todo('À ADAPTER : un identifiant répété dans un lot n’est traité qu’une fois');
+});
+
+describe('7. ReDoS', () => {
+  // Pour chaque fonction qui applique une expression régulière à une entrée externe (objet de courriel, nom,
+  // recherche, en-tête), des entrées piégées de 200 000 caractères : longues suites d'espaces, de « a- »,
+  // de « [ », de séparateurs répétés. Plafonner la longueur AVANT l'expression est la correction la plus sûre.
+  it('l’outil de mesure fonctionne', () => {
+    expect(duree(() => 'a'.repeat(200_000).length)).toBeLessThan(200);
+  });
+  it.todo('À ADAPTER : chaque lecteur d’entrée externe lit 200 000 caractères piégés en moins de 200 ms');
+});
+
+describe('8. Confusion d’algorithme JWT (croire la requête)', () => {
+  surfaceAbsente('JWT', /jsonwebtoken|^jose$|jwt/i, /jwtVerify|jsonwebtoken|alg:\s*['"]none/i);
+  it.todo('À ADAPTER : le rôle et l’objet visé sont relus côté serveur, jamais crus du formulaire (SEC-06)');
+});
+
+describe('9. Request smuggling (appels sortants forgés)', () => {
+  it.todo('À ADAPTER : un appel sortant construit avec une donnée externe refuse « . », « .. », CR et LF, et encode ses paramètres');
+});
+
+describe('10. Empoisonnement de cache', () => {
+  it.todo('À ADAPTER : la sonde de santé et les réponses authentifiées portent Cache-Control: no-store');
+  it.todo('À ADAPTER : une réponse en erreur n’est pas gardée en cache ; la clé de cache contient l’établissement');
+});
+
+describe('11. En-tête d’IP usurpé (SEC-22)', () => {
+  it('aucun code ne décide sur X-Forwarded-For, X-Real-IP ni équivalent', () => {
+    // Si le projet a une fonction d'extraction d'IP fiable (SEC-22), l'exclure ici et la tester à part.
+    const lecteurs = sources().filter((s) => /x-forwarded-for|x-real-ip|true-client-ip/i.test(s.texte));
+    expect(lecteurs.map((s) => s.chemin)).toEqual([]);
+  });
+});
+
+describe('12. Les vues contournent la RLS', () => {
+  it.todo('À ADAPTER : le code ne lit que les objets prévus (vues), cherchés dans le SQL seulement (FROM|JOIN|INTO|UPDATE)');
+  // Contre une base d'ESSAI seulement, jamais la production (fiche 13).
+  it.skipIf(!process.env.BASE_ESSAI_URL)('le rôle de l’application ne lit aucune table hors de celles prévues', async () => {
+    const { Client } = await import('pg');
+    const c = new Client({ connectionString: process.env.BASE_ESSAI_URL, connectionTimeoutMillis: 4000 });
+    await c.connect();
+    try {
+      const r = await c.query(
+        `SELECT count(*)::int AS n FROM pg_class k JOIN pg_namespace s ON s.oid = k.relnamespace
+          WHERE s.nspname NOT IN ('pg_catalog', 'information_schema') AND k.relkind IN ('r', 'p')
+            AND has_table_privilege(current_user, k.oid, 'SELECT')
+            AND NOT k.relrowsecurity`, // À ADAPTER : ce que le rôle a le droit de lire sans RLS
+      );
+      expect(r.rows[0].n).toBe(0);
+    } finally {
+      await c.end();
+    }
+  });
+});
+
+describe('13. Jetons tirés de Math.random', () => {
+  it('src/ n’appelle jamais Math.random', () => {
+    expect(sources().filter((s) => /Math\.random/.test(s.texte)).map((s) => s.chemin)).toEqual([]);
+  });
+});
+
+describe('14. Attaque temporelle', () => {
+  it('aucun secret n’est comparé avec === ou !==', () => {
+    const motif = /(secret|token|jeton|signature|password|apikey)\w*\s*[!=]==?\s*\w/i;
+    expect(sources().filter((s) => motif.test(s.texte)).map((s) => s.chemin)).toEqual([]);
+  });
+  it.todo('À ADAPTER : la liste des routes d’API est connue ; toute nouvelle route casse ce test et se relit');
+});
+
+describe('15. Oracle de remplissage', () => {
+  surfaceAbsente('de chiffrement CBC', /crypto-js|node-forge/i, /-cbc['"]|createDecipheriv\(\s*['"]aes-\d+-cbc/i);
+});
+
+describe('16. Pollution de prototype', () => {
+  it.todo('À ADAPTER : une entrée aux clés « __proto__ », « constructor », « prototype » ne touche pas Object.prototype');
+  it('Object.prototype est intact après le chargement des tests', () => {
+    expect(Object.keys(Object.prototype)).toEqual([]);
+  });
+});
+
+describe('17. Injection par gabarit', () => {
+  it('aucun dangerouslySetInnerHTML (ou chacun relu et listé ici)', () => {
+    const permis: string[] = []; // chemins relus, avec la raison en commentaire
+    const trouves = sources().filter((s) => /dangerouslySetInnerHTML/.test(s.texte)).map((s) => s.chemin);
+    expect(trouves.filter((c) => !permis.some((p) => c.endsWith(p)))).toEqual([]);
+  });
+  it('aucune requête SQL brute non paramétrée ($queryRawUnsafe, $executeRawUnsafe)', () => {
+    expect(sources().filter((s) => /\$(query|execute)RawUnsafe/.test(s.texte)).map((s) => s.chemin)).toEqual([]);
+  });
+  it.todo('À ADAPTER : un nom interpolé dans du SQL (fonction, colonne, tri) passe une liste blanche dans la fonction elle-même');
+  it.todo('À ADAPTER : les redirections restent internes (SEC-19), quoi que contienne le formulaire');
+  it.todo('À ADAPTER : un lien tiré d’une donnée n’est rendu qu’en http(s) — javascript:, data:, vbscript: refusés');
+});
+
+describe('18. XXE', () => {
+  surfaceAbsente('XML', /xml|sax|xpath|soap/i, /DOMParser|parseFromString|xml2js|fast-xml-parser|libxml/i);
+  // Un DOCX ou un XLSX importé EST du XML : si le projet en lit, tester l'entité externe refusée.
+});
+
+describe('19. Détournement de WebSocket (Origin)', () => {
+  surfaceAbsente('WebSocket', /^ws$|socket\.io|websocket|pusher|ably/i, /new WebSocket|socket\.io|WebSocketServer/);
+  it('allowedOrigins des actions serveur ne contient ni * ni null', () => {
+    const config = ['next.config.ts', 'next.config.mjs', 'next.config.js'].map((f) => join(RACINE, f)).find(existsSync);
+    if (!config) return;
+    const liste = readFileSync(config, 'utf8').match(/allowedOrigins:\s*\[([^\]]*)\]/)?.[1] ?? '';
+    expect(liste).not.toMatch(/['"](\*|null)['"]|\*\./);
+  });
+});
+
+describe('20. Unicode', () => {
+  it.todo('À ADAPTER : un identifiant (courriel, nom) est normalisé NFKC avant le contrôle d’unicité, et la normalisation est idempotente');
+  it.todo('À ADAPTER : un garde-fou écrit en ASCII résiste aux sosies (« Ｄｅｐｌｏｙ », « Dеploy » cyrillique, caractère invisible)');
+});
